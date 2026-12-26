@@ -160,3 +160,72 @@
         opacity: 1;
     }
 }
+
+.win-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+
+    background-color: rgba(237, 194, 46, 0.90);
+    border-radius: 8px;
+
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+
+    text-align: center;
+    color: #ffffff;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+.win-overlay.active {
+    display: flex;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.win-overlay h2 {
+    font-size: clamp(28px, 8vw, 48px);
+    font-weight: 700;
+    margin: 0;
+}
+
+.win-overlay p {
+    font-size: 18px;
+    margin: 0;
+}
+
+#winning-score {
+    font-weight: 700;
+}
+
+
+.win-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.win-controls button {
+    background-color: #8f7a66;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 18px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+.win-controls button:hover {
+    background-color: #776e65;
+}
+
+.win-controls button:active {
+    transform: scale(0.96);
+}

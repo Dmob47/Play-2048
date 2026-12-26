@@ -1,6 +1,8 @@
 const gameBoard = document.querySelector("#game-board");
 const newGameButton = document.querySelector("#restart-btn");
 const tryAgainButton = document.querySelector("#try-again-btn");
+const keepPlayingButton = document.querySelector("#keep-playing-btn")
+const winRestartButton = document.querySelector("#win-restart-btn")
 
 const boardSize = 4;
 
@@ -13,6 +15,8 @@ const board = [
 
 let score = 0;
 let gameOver = false;
+let hasWon = false;
+let keepPlaying = false;
 let bestScore = Number(localStorage.getItem("bestScore")) || 0;
 
 function renderBoard() {
@@ -101,8 +105,8 @@ function moveLeft() {
 
 function moveRight() {
     for(let i=0; i < board.length; i++) {
-        const reveredRow = [...board[i]].reverse();
-        const slidedRow = slideRow(reveredRow)
+        const reversedRow = [...board[i]].reverse();
+        const slidedRow = slideRow(reversedRow)
         const mergedRow = mergeRow(slidedRow)
         const finalRow = slideRow(mergedRow)
         board[i] = finalRow.reverse()
@@ -140,13 +144,13 @@ function moveDown(){
         const slidedColumn = slideRow(reverseColumn);
         const mergedColumn = mergeRow(slidedColumn);
         const finalColumn = slideRow(mergedColumn);
-        const reverersdColumn = finalColumn.reverse();
-        setColumn(i,reverersdColumn)
+        const reversedColumn = finalColumn.reverse();
+        setColumn(i,reversedColumn)
     }
 }
 
 function executeMove(moveFunction) {
-    if (gameOver) {
+    if (gameOver || (hasWon && !keepPlaying)) {
         return;
     }
     const oldBoard = structuredClone(board);
@@ -156,6 +160,21 @@ function executeMove(moveFunction) {
         renderBoard();
         updateScore();
     }
+    if (hasWonGame() && !hasWon) {
+        hasWon = true;
+        showWinOverlay();
+        return;
+    }
+    if (isGameOver()) {
+        gameOver = true;
+        showGameOverOverlay();
+    }
+}
+
+function continueGame() {
+    keepPlaying = true;
+    hideWinOverlay();
+
     if (isGameOver()) {
         gameOver = true;
         showGameOverOverlay();
@@ -181,8 +200,10 @@ function resetGame() {
     }
     score = 0;
     gameOver = false;
+    hasWon = false;
+    keepPlaying = false;
     hideGameOverOverlay();
-
+    hideWinOverlay();
     addRandomTile();
     addRandomTile();
     renderBoard();
@@ -209,6 +230,17 @@ function isGameOver() {
     return true;
 }
 
+function hasWonGame() {
+    for (let row = 0; row < boardSize; row++) {
+        for (let col = 0; col < boardSize; col++) {
+            if (board[row][col] === 2048) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 function hideGameOverOverlay() {
     const overlay = document.querySelector("#game-over-overlay");
     overlay.classList.remove("active");
@@ -221,8 +253,22 @@ function showGameOverOverlay() {
     overlay.classList.add("active");
 }
 
+function showWinOverlay() {
+    const overlay = document.querySelector("#win-overlay");
+    const winningScoreElement = document.querySelector("#winning-score");
+    winningScoreElement.textContent = score;
+    overlay.classList.add("active");
+}
+
+function hideWinOverlay() {
+    const overlay = document.querySelector("#win-overlay");
+    overlay.classList.remove("active");
+}
+
 newGameButton.addEventListener("click", resetGame);
 tryAgainButton.addEventListener("click", resetGame);
+keepPlayingButton.addEventListener("click", continueGame);
+winRestartButton.addEventListener("click", resetGame);
 
 document.addEventListener("keydown", function(e){
     if (e.key === "ArrowLeft" || e.code === "KeyA") {
