@@ -11,6 +11,7 @@ const board = [
 ];
 
 let score = 0;
+let gameOver = false;
 let bestScore = Number(localStorage.getItem("bestScore")) || 0;
 
 function renderBoard() {
@@ -144,12 +145,19 @@ function moveDown(){
 }
 
 function executeMove(moveFunction) {
+    if (gameOver) {
+        return;
+    }
     const oldBoard = structuredClone(board);
     moveFunction();
     if (hasBoardChanged(oldBoard)) {
         addRandomTile();
         renderBoard();
         updateScore();
+    }
+    if (isGameOver()) {
+        gameOver = true;
+        alert("Game Over! Your score: " + score);
     }
 }
 
@@ -171,10 +179,31 @@ function resetGame() {
         }
     }
     score = 0;
+    gameOver = false;
     addRandomTile();
     addRandomTile();
     renderBoard();
     updateScore();
+}
+
+function isGameOver() {
+    if (hasEmptyTile()) {
+        return false;
+    }
+
+    for (let row = 0; row < boardSize; row++) {
+        for (let col = 0; col < boardSize; col++) {
+            const currentValue = board[row][col];
+            if (col < boardSize - 1 && currentValue === board[row][col + 1]) {
+                return false;
+            }
+            if (row < boardSize - 1 && currentValue === board[row + 1][col]) {
+                return false;
+            }
+        }
+    }
+
+    return true;
 }
 
 newGameButton.addEventListener("click", resetGame);
