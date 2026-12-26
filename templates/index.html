@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merge 2048</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main>
+    <h1>Play 2048</h1>
+    <div class = "score-container">
+        <div class= "score-box">
+            <span>Score</span>
+            <h2 id="score">0</h2>
+        </div>
+
+        <div class="score-box">
+            <span>Best Score</span>
+            <h2 id="best-score">0</h2>
+        </div>
+    </div>
+    <div class="game-controls">
+        <p>You Know What to Do! Merge'em</p>
+        <button id="restart-btn">New Game</button>
+    </div>
+    <div id="game-board"></div>
+    <p class="instructions">Use your arrow keys to move the tiles.</p>
+    </main>
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>

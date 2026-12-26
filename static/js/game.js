@@ -1,0 +1,189 @@
+const gameBoard = document.querySelector("#game-board");
+
+const boardSize = 4;
+
+const board = [
+    [0,0,0,0],
+    [0,0,0,0],
+    [0,0,0,0],
+    [0,0,0,0]
+];
+
+let score = 0;
+let bestScore = Number(localStorage.getItem("bestScore")) || 0;
+
+function renderBoard() {
+    gameBoard.innerHTML = "";
+    for (let row = 0; row<boardSize; row++) {
+        for (let col = 0; col<boardSize;col++){
+            const tile = document.createElement('div');
+            tile.classList.add('tile');
+            const value = board[row][col];
+            if (value !== 0){
+                tile.innerText = value;
+            }
+            gameBoard.appendChild(tile);
+        }
+
+    }
+}
+
+function hasEmptyTile() {
+    for (let row=0; row<boardSize; row++){
+        for (let col=0; col<boardSize; col++){
+            if (board[row][col] === 0) {
+                return true
+            }
+        }
+    }
+    return false;
+}
+
+function hasBoardChanged(oldBoard) {
+    for (let row=0; row<boardSize; row++){
+        for (let col=0; col<boardSize; col++){
+            if (board[row][col] !== oldBoard[row][col]) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+function getTwoOrFour(chanceOfTwo = 0.9) {
+  return Math.random() < chanceOfTwo ? 2 : 4;
+}
+
+function addRandomTile() {
+    if(!hasEmptyTile()){
+        return;
+    }
+    while(true) {
+    const row = Math.floor(Math.random()*boardSize);
+    const col = Math.floor(Math.random()*boardSize);
+    if (board[row][col] === 0) {
+        board[row][col] = getTwoOrFour();
+        break;
+        }
+    }
+}
+
+function slideRow(row) {
+    const filteredRow = row.filter(num => num !== 0);
+    while(filteredRow.length < row.length){
+        filteredRow.push(0);
+    }
+    return filteredRow;
+}
+
+function mergeRow(row) {
+    for (let i=0; i < row.length - 1; i++) {
+        if (row[i] !== 0 && row[i]===row[i+1]){
+            row[i] = row[i] + row[i+1];
+            row[i+1] = 0;
+            score += row[i];
+        }
+    }
+    return row
+}
+
+function moveLeft() {
+    for (let i = 0; i < board.length; i++) {
+        const slidedRow = slideRow(board[i])
+        const mergedRow = mergeRow(slidedRow)
+        const finalRow = slideRow(mergedRow)
+        board[i] = finalRow
+    }
+}
+
+function moveRight() {
+    for(let i=0; i < board.length; i++) {
+        const reveredRow = [...board[i]].reverse();
+        const slidedRow = slideRow(reveredRow)
+        const mergedRow = mergeRow(slidedRow)
+        const finalRow = slideRow(mergedRow)
+        board[i] = finalRow.reverse()
+    }
+}
+
+function getColumn(colIndex) {
+    const column = []
+    for(let i = 0; i<board.length; i++){
+        column.push(board[i][colIndex]);
+        }
+    return column
+}
+
+function setColumn(colIndex,column) {
+    for(let i = 0; i < board.length; i++) {
+        board[i][colIndex] = column[i];
+    }
+}
+
+function moveUp(){
+    for(let i = 0; i<board.length; i++){
+        const column = getColumn(i);
+        const slidedColumn = slideRow(column)
+        const mergedColumn = mergeRow(slidedColumn)
+        const finalColumn = slideRow(mergedColumn)
+        setColumn(i,finalColumn)
+    }
+}
+
+function moveDown(){
+    for(let i = 0; i<board.length; i++){
+        const column = getColumn(i);
+        const reverseColumn = column.reverse();
+        const slidedColumn = slideRow(reverseColumn);
+        const mergedColumn = mergeRow(slidedColumn);
+        const finalColumn = slideRow(mergedColumn);
+        const reverersdColumn = finalColumn.reverse();
+        setColumn(i,reverersdColumn)
+    }
+}
+
+function executeMove(moveFunction) {
+    const oldBoard = structuredClone(board);
+    moveFunction();
+    if (hasBoardChanged(oldBoard)) {
+        addRandomTile();
+        renderBoard();
+        updateScore();
+    }
+}
+
+function updateScore() {
+    const scoreElement = document.querySelector("#score");
+    scoreElement.textContent = score;
+    if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem("bestScore", bestScore);
+    }
+    const bestScoreElement = document.querySelector("#best-score");
+    bestScoreElement.textContent = bestScore;
+}
+
+document.addEventListener("keydown", function(e){
+    if (e.key === "ArrowLeft" || e.code === "KeyA") {
+        e.preventDefault();
+        executeMove(moveLeft);
+    }
+    else if (e.key === "ArrowRight" || e.code === "KeyD"){
+        e.preventDefault();
+        executeMove(moveRight);
+    }
+    else if (e.key==="ArrowUp" || e.code === "KeyW"){
+        e.preventDefault();
+        executeMove(moveUp);
+    }
+    else if (e.key==="ArrowDown" || e.code === "KeyS"){
+        e.preventDefault();
+        executeMove(moveDown);
+    }
+})
+
+
+addRandomTile();
+addRandomTile();
+renderBoard();
+updateScore();
