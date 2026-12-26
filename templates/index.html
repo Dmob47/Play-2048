@@ -24,7 +24,15 @@
         <p>You Know What to Do! Merge'em</p>
         <button id="restart-btn">New Game</button>
     </div>
+    <div class="board-wrapper">
     <div id="game-board"></div>
+
+    <div id="game-over-overlay" class="game-over-overlay active">
+        <h2>Game Over!</h2>
+        <p>Final Score: <span id="final-score">0</span></p>
+        <button id="try-again-btn">Try Again</button>
+    </div>
+    </div>
     <p class="instructions">Use your arrow keys to move the tiles.</p>
     </main>
     <script src="{{ url_for('static', filename='js/game.js') }}"></script>

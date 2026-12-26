@@ -69,6 +69,8 @@
     background-color: #bbada0;
     padding: 10px;
     border-radius: 8px;
+    width: 100%;
+    box-sizing: border-box;
  }
 
  .tile {
@@ -81,3 +83,80 @@
     font-size: 32px;
     font-weight: bold;
  }
+
+.board-wrapper {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.game-over-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+
+    background-color: rgba(238, 228, 218, 0.88);
+    border-radius: 8px;
+
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+
+    text-align: center;
+    color: #776e65;
+}
+
+.game-over-overlay.active {
+    display: flex;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.game-over-overlay h2 {
+    font-size: clamp(24px, 6vw, 40px);
+    font-weight: 700;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.game-over-overlay p {
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0;
+}
+
+#final-score {
+    font-weight: 700;
+}
+
+#try-again-btn {
+    background-color: #8f7a66;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 24px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+#try-again-btn:hover {
+    background-color: #776e65;
+}
+
+#try-again-btn:active {
+    transform: scale(0.96);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}

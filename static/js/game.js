@@ -1,5 +1,6 @@
 const gameBoard = document.querySelector("#game-board");
-const newGameButton = document.querySelector("#restart-btn")
+const newGameButton = document.querySelector("#restart-btn");
+const tryAgainButton = document.querySelector("#try-again-btn");
 
 const boardSize = 4;
 
@@ -157,7 +158,7 @@ function executeMove(moveFunction) {
     }
     if (isGameOver()) {
         gameOver = true;
-        alert("Game Over! Your score: " + score);
+        showGameOverOverlay();
     }
 }
 
@@ -180,6 +181,8 @@ function resetGame() {
     }
     score = 0;
     gameOver = false;
+    hideGameOverOverlay();
+
     addRandomTile();
     addRandomTile();
     renderBoard();
@@ -206,7 +209,20 @@ function isGameOver() {
     return true;
 }
 
+function hideGameOverOverlay() {
+    const overlay = document.querySelector("#game-over-overlay");
+    overlay.classList.remove("active");
+}
+
+function showGameOverOverlay() {
+    const overlay = document.querySelector("#game-over-overlay");
+    const finalScoreElement = document.querySelector("#final-score");
+    finalScoreElement.textContent = score;
+    overlay.classList.add("active");
+}
+
 newGameButton.addEventListener("click", resetGame);
+tryAgainButton.addEventListener("click", resetGame);
 
 document.addEventListener("keydown", function(e){
     if (e.key === "ArrowLeft" || e.code === "KeyA") {
