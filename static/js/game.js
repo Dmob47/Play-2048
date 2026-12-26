@@ -1,4 +1,5 @@
 const gameBoard = document.querySelector("#game-board");
+const newGameButton = document.querySelector("#restart-btn")
 
 const boardSize = 4;
 
@@ -163,6 +164,21 @@ function updateScore() {
     bestScoreElement.textContent = bestScore;
 }
 
+function resetGame() {
+    for (let row = 0; row < boardSize; row++) {
+        for (let col = 0; col < boardSize; col++) {
+            board[row][col] = 0;
+        }
+    }
+    score = 0;
+    addRandomTile();
+    addRandomTile();
+    renderBoard();
+    updateScore();
+}
+
+newGameButton.addEventListener("click", resetGame);
+
 document.addEventListener("keydown", function(e){
     if (e.key === "ArrowLeft" || e.code === "KeyA") {
         e.preventDefault();
@@ -183,7 +199,4 @@ document.addEventListener("keydown", function(e){
 })
 
 
-addRandomTile();
-addRandomTile();
-renderBoard();
-updateScore();
+resetGame();
