@@ -26,8 +26,13 @@ function renderBoard() {
             const tile = document.createElement('div');
             tile.classList.add('tile');
             const value = board[row][col];
-            if (value !== 0){
+            if (value !== 0) {
                 tile.innerText = value;
+                if (value > 2048) {
+                tile.classList.add("tile-super");
+                } else {
+                tile.classList.add(`tile-${value}`);
+                }
             }
             gameBoard.appendChild(tile);
         }
