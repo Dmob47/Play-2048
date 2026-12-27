@@ -1,8 +1,10 @@
 const gameBoard = document.querySelector("#game-board");
 const newGameButton = document.querySelector("#restart-btn");
 const tryAgainButton = document.querySelector("#try-again-btn");
-const keepPlayingButton = document.querySelector("#keep-playing-btn")
-const winRestartButton = document.querySelector("#win-restart-btn")
+const keepPlayingButton = document.querySelector("#keep-playing-btn");
+const winRestartButton = document.querySelector("#win-restart-btn");
+let touchStartX = 0;
+let touchStartY = 0;
 
 const boardSize = 4;
 
@@ -44,7 +46,7 @@ function hasEmptyTile() {
     for (let row=0; row<boardSize; row++){
         for (let col=0; col<boardSize; col++){
             if (board[row][col] === 0) {
-                return true
+                return true;
             }
         }
     }
@@ -96,7 +98,7 @@ function mergeRow(row) {
             score += row[i];
         }
     }
-    return row
+    return row;
 }
 
 function moveLeft() {
@@ -294,5 +296,40 @@ document.addEventListener("keydown", function(e){
     }
 })
 
+gameBoard.addEventListener("touchstart",function(e){
+    touchStartX = e.touches[0].clientX
+    touchStartY = e.touches[0].clientY
+})
+
+gameBoard.addEventListener("touchend",function(e){
+    const touchEndX = e.changedTouches[0].clientX
+    const touchEndY = e.changedTouches[0].clientY
+
+    const deltaX = touchEndX - touchStartX
+    const deltaY = touchEndY - touchStartY
+
+    if (Math.abs(deltaX) < 30 && Math.abs(deltaY) < 30) {
+        return;
+    }
+
+    if (Math.abs(deltaX) > Math.abs(deltaY)) {
+
+        // Horizontal swipe
+        if (deltaX > 0) {
+            executeMove(moveRight);
+        } else {
+            executeMove(moveLeft);
+        }
+
+    } else {
+
+        // Vertical swipe
+        if (deltaY > 0) {
+            executeMove(moveDown);
+        } else {
+            executeMove(moveUp);
+        }
+    }
+});
 
 resetGame();
